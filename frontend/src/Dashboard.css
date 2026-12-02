@@ -1,0 +1,104 @@
+
+.dashboard {
+  padding: 30px;
+  max-width: 1100px;
+  margin: auto;
+  font-family: Arial, sans-serif;
+}
+
+.dashboard h1 {
+  color: #1e293b;
+}
+
+.dashboard h2 {
+  color: #334155;
+}
+
+.dashboard button {
+  padding: 9px 16px;
+  margin: 5px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #2563eb;
+  color: white;
+}
+
+.dashboard input,
+.dashboard select,
+.dashboard textarea {
+  padding: 10px;
+  margin: 8px 5px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.application-card {
+  border: 1px solid #e2e8f0;
+  padding: 18px;
+  margin: 15px 0;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.statistics {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+.stat-card {
+  background: #eff6ff;
+  padding: 18px;
+  border-radius: 10px;
+  min-width: 130px;
+  flex: 1;
+}
+
+.stat-card h3 {
+  margin-top: 0;
+  font-size: 15px;
+  color: #475569;
+}
+
+.stat-card p {
+  font-size: 25px;
+  font-weight: bold;
+  color: #1d4ed8;
+}
+
+
+/* Responsive Dashboard Design */
+
+@media (max-width: 768px) {
+  .dashboard {
+    padding: 15px;
+  }
+
+  .statistics {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .stat-card {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .dashboard input,
+  .dashboard select {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 8px 0;
+  }
+
+  .application-card {
+    padding: 12px;
+  }
+
+  .dashboard button {
+    margin: 5px 3px;
+  }
+}
