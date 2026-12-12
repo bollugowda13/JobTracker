@@ -1,4 +1,3 @@
-
 import React, {
   useContext,
   useEffect,
@@ -6,10 +5,9 @@ import React, {
   useCallback
 } from 'react';
 
+import { Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import API from '../api';
-import AddApplication from '../components/AddApplication';
-import EditApplication from '../components/EditApplication';
 import '../Dashboard.css';
 
 function Dashboard() {
@@ -18,11 +16,9 @@ function Dashboard() {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [editingApplication, setEditingApplication] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 
-  // Fetch applications from backend
   const fetchApplications = useCallback(async () => {
     try {
       setLoading(true);
@@ -45,7 +41,6 @@ function Dashboard() {
     }
   }, [token]);
 
-  // Delete application
   const handleDelete = async (id) => {
     const confirmDelete = window.confirm(
       'Are you sure you want to delete this application?'
@@ -70,7 +65,6 @@ function Dashboard() {
     }
   };
 
-  // Load applications when dashboard opens
   useEffect(() => {
     if (token) {
       fetchApplications();
@@ -79,7 +73,6 @@ function Dashboard() {
     }
   }, [token, fetchApplications]);
 
-  // Filter applications
   const filteredApplications = applications
     .filter((application) =>
       application.company
@@ -102,17 +95,14 @@ function Dashboard() {
 
       <hr />
 
-      <h2>Add New Application</h2>
-
-      <AddApplication
-        onApplicationAdded={fetchApplications}
-      />
+      <Link to="/add-application">
+        <button>Add New Application</button>
+      </Link>
 
       <hr />
 
       <h2>Your Job Applications</h2>
 
-      {/* Dashboard Statistics */}
       <div className="statistics">
 
         <div className="stat-card">
@@ -150,7 +140,8 @@ function Dashboard() {
 
       </div>
 
-      {/* Company Search */}
+      <br />
+
       <input
         type="text"
         placeholder="Search by company name..."
@@ -158,7 +149,6 @@ function Dashboard() {
         onChange={(e) => setSearchTerm(e.target.value)}
       />
 
-      {/* Status Filter */}
       <select
         value={statusFilter}
         onChange={(e) => setStatusFilter(e.target.value)}
@@ -171,7 +161,6 @@ function Dashboard() {
         <option value="Wishlist">Wishlist</option>
       </select>
 
-      {/* Loading and Error Messages */}
       {loading && <p>Loading applications...</p>}
 
       {error && (
@@ -182,7 +171,6 @@ function Dashboard() {
         <p>No matching applications found.</p>
       )}
 
-      {/* Application List */}
       {!loading && !error && filteredApplications.map((application) => (
 
         <div
@@ -190,46 +178,27 @@ function Dashboard() {
           className="application-card"
         >
 
-          {editingApplication?.id === application.id ? (
+          <h3>{application.company}</h3>
 
-            <EditApplication
-              application={application}
-              onUpdated={() => {
-                setEditingApplication(null);
-                fetchApplications();
-              }}
-              onCancel={() => setEditingApplication(null)}
-            />
+          <p>Role: {application.role}</p>
 
-          ) : (
+          <p>Status: {application.status}</p>
 
-            <>
-              <h3>{application.company}</h3>
+          <p>
+            Applied Date: {String(application.applied_date).slice(0, 10)}
+          </p>
 
-              <p>Role: {application.role}</p>
+          <p>Notes: {application.notes}</p>
 
-              <p>Status: {application.status}</p>
+          <Link to={`/edit-application/${application.id}`}>
+            <button>Edit</button>
+          </Link>
 
-              <p>
-                Applied Date: {String(application.applied_date).slice(0, 10)}
-              </p>
-
-              <p>Notes: {application.notes}</p>
-
-              <button
-                onClick={() => setEditingApplication(application)}
-              >
-                Edit
-              </button>
-
-              <button
-                onClick={() => handleDelete(application.id)}
-              >
-                Delete
-              </button>
-            </>
-
-          )}
+          <button
+            onClick={() => handleDelete(application.id)}
+          >
+            Delete
+          </button>
 
         </div>
 

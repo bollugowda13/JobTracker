@@ -1,9 +1,11 @@
 
 import React, { useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 function Register() {
   const { register } = useContext(AuthContext);
+  const navigate = useNavigate();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -18,10 +20,14 @@ function Register() {
 
     try {
       await register(name, email, password);
+
       alert('Registration successful!');
+      navigate('/dashboard');
+
     } catch (error) {
       setError(
-        error.response?.data?.message || 'Registration failed. Please try again.'
+        error.response?.data?.message ||
+        'Registration failed. Please try again.'
       );
     } finally {
       setLoading(false);

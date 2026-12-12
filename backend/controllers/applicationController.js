@@ -1,138 +1,204 @@
-
 const Application = require('../models/applicationModel');
+
+// Allowed application statuses
+const ALLOWED_STATUSES = [
+    'Applied',
+    'Interview',
+    'Offer',
+    'Rejected',
+    'Wishlist'
+];
+
+// Helper to create validation errors
+function validateId(id) {
+    if (!/^[1-9]\d*$/.test(id)) {
+        throw validationError('Invalid application ID.');
+    }
+    return Number(id);
+}
+
+// Validate application fields
+function validateApplication(data, isUpdate = false) {
+    const { company, role, status, applied_date, notes } = data;
+
+    // Required fields
+    if (!company || !role || !applied_date) {
+        throw validationError(
+            'Company, role and applied date are required.'
+        );
+    }
+
+    // Check field types
+    if (
+        typeof company !== 'string' ||
+        typeof role !== 'string' ||
+        typeof applied_date !== 'string'
+    ) {
+        throw validationError('Invalid field data types.');
+    }
+
+    const cleanCompany = company.trim();
+    const cleanRole = role.trim();
+
+    // Company validation
+    if (!cleanCompany) {
+        throw validationError('Company name cannot be empty.');
+    }
+
+    if (cleanCompany.length > 255) {
+        throw validationError(
+            'Company name cannot exceed 255 characters.'
+        );
+    }
+
+    // Role validation
+    if (!cleanRole) {
+        throw validationError('Job role cannot be empty.');
+    }
+
+    if (cleanRole.length > 255) {
+        throw validationError(
+            'Job role cannot exceed 255 characters.'
+        );
+    }
+
+    // Status validation
+    const cleanStatus = status || 'Applied';
+
+    if (typeof cleanStatus !== 'string') {
+        throw validationError('Invalid application status.');
+    }
+
+    if (!ALLOWED_STATUSES.includes(cleanStatus)) {
+        throw validationError(
+            'Invalid status. Allowed statuses: ' +
+            ALLOWED_STATUSES.join(', ')
+        );
+    }
+
+    if (isUpdate && !status) {
+        throw validationError('Application status is required.');
+    }
+
+    // Strict date validation (YYYY-MM-DD)
+    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+
+    if (!dateRegex.test(applied_date)) {
+        throw validationError(
+            'Applied date must be in YYYY-MM-DD format.'
+        );
+    }
+
+    const parsedDate = new Date(applied_date);
+
+    if (
+        Number.isNaN(parsedDate.getTime()) ||
+        parsedDate.toISOString().slice(0, 10) !== applied_date
+    ) {
+        throw validationError('Please provide a valid applied date.');
+    }
+
+    // Notes validation
+    if (
+        notes !== undefined &&
+        notes !== null &&
+        typeof notes !== 'string'
+    ) {
+        throw validationError('Notes must be text.');
+    }
+
+    return {
+        company: cleanCompany,
+        role: cleanRole,
+        status: cleanStatus,
+        applied_date,
+        notes: notes ? notes.trim() : null
+    };
+}
 
 // 1. Create a new application
 async function createApplication(req, res) {
-  try {
-    const { company, role, status, applied_date, notes } = req.body;
-
-    if (!company || !role || !applied_date) {
-      return res.status(400).json({
-        message: 'Company, role and applied date are required.'
-      });
-    }
+    const validatedData = validateApplication(req.body);
 
     const applicationId = await Application.createApplication({
-      user_id: req.user.id,
-      company,
-      role,
-      status,
-      applied_date,
-      notes
+        user_id: req.user.id,
+        ...validatedData
     });
 
     res.status(201).json({
-      message: 'Job application added successfully!',
-      applicationId
+        message: 'Job application added successfully!',
+        applicationId
     });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      message: 'Failed to add job application.'
-    });
-  }
 }
 
 // 2. Get all applications
 async function getApplications(req, res) {
-  try {
-    const applications = await Application.getApplicationsByUser(req.user.id);
+    const applications = await Application.getApplicationsByUser(
+        req.user.id
+    );
 
     res.status(200).json(applications);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      message: 'Failed to fetch applications.'
-    });
-  }
 }
 
 // 3. Get one application
 async function getApplicationById(req, res) {
-  try {
     const application = await Application.getApplicationById(
-      req.params.id,
-      req.user.id
+        validateId(req.params.id),
+        req.user.id
     );
 
     if (!application) {
-      return res.status(404).json({
-        message: 'Application not found.'
-      });
+        const error = new Error('Application not found.');
+        error.statusCode = 404;
+        throw error;
     }
 
     res.status(200).json(application);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      message: 'Failed to fetch application.'
-    });
-  }
 }
 
 // 4. Update an application
 async function updateApplication(req, res) {
-  try {
-    const { company, role, status, applied_date, notes } = req.body;
-
-    if (!company || !role || !status || !applied_date) {
-      return res.status(400).json({
-        message: 'Company, role, status and applied date are required.'
-      });
-    }
+    const validatedData = validateApplication(req.body, true);
 
     const affectedRows = await Application.updateApplication(
-      req.params.id,
-      req.user.id,
-      { company, role, status, applied_date, notes }
+        validateId(req.params.id),
+        req.user.id,
+        validatedData
     );
 
     if (affectedRows === 0) {
-      return res.status(404).json({
-        message: 'Application not found.'
-      });
+        const error = new Error('Application not found.');
+        error.statusCode = 404;
+        throw error;
     }
 
     res.status(200).json({
-      message: 'Application updated successfully!'
+        message: 'Job application updated successfully!'
     });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      message: 'Failed to update application.'
-    });
-  }
 }
 
 // 5. Delete an application
 async function deleteApplication(req, res) {
-  try {
     const affectedRows = await Application.deleteApplication(
-      req.params.id,
-      req.user.id
+        validateId(req.params.id),
+        req.user.id
     );
 
     if (affectedRows === 0) {
-      return res.status(404).json({
-        message: 'Application not found.'
-      });
+        const error = new Error('Application not found.');
+        error.statusCode = 404;
+        throw error;
     }
 
     res.status(200).json({
-      message: 'Application deleted successfully!'
+        message: 'Job application deleted successfully!'
     });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      message: 'Failed to delete application.'
-    });
-  }
 }
 
 module.exports = {
-  createApplication,
-  getApplications,
-  getApplicationById,
-  updateApplication,
-  deleteApplication
+    createApplication,
+    getApplications,
+    getApplicationById,
+    updateApplication,
+    deleteApplication
 };

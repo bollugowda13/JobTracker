@@ -1,4 +1,3 @@
-
 import React, { createContext, useState, useEffect } from 'react';
 import API from '../api';
 
@@ -11,9 +10,14 @@ export function AuthProvider({ children }) {
   );
 
   const [user, setUser] = useState(() => {
+  try {
     const savedUser = localStorage.getItem('user');
     return savedUser ? JSON.parse(savedUser) : null;
-  });
+  } catch {
+    localStorage.removeItem('user');
+    return null;
+  }
+});
 
   // Add or remove the token from API requests
   useEffect(() => {
