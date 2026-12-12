@@ -16,14 +16,16 @@ const app = express();
 
 // Allowed frontend origins
 const allowedOrigins = [
-    process.env.FRONTEND_URL,
+    ...(process.env.FRONTEND_URL || '')
+        .split(',')
+        .map(url => url.trim())
+        .filter(Boolean),
     'http://localhost:5173'
-].filter(Boolean);
+];
 
 // CORS configuration
 app.use(cors({
     origin: (origin, callback) => {
-        // Allow requests without an Origin header (e.g. Postman)
         if (!origin || allowedOrigins.includes(origin)) {
             return callback(null, true);
         }
@@ -45,10 +47,8 @@ app.get('/', (req, res) => {
     });
 });
 
-// JSON 404 handler
+// Error handlers
 app.use(notFound);
-
-// Central error handler (must be last)
 app.use(errorHandler);
 
 // Server configuration
