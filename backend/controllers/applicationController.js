@@ -1,5 +1,12 @@
 const Application = require('../models/applicationModel');
 
+// Helper to create validation errors
+function validationError(message) {
+    const error = new Error(message);
+    error.statusCode = 400;
+    return error;
+}
+
 // Allowed application statuses
 const ALLOWED_STATUSES = [
     'Applied',
@@ -9,11 +16,12 @@ const ALLOWED_STATUSES = [
     'Wishlist'
 ];
 
-// Helper to create validation errors
+// Validate application ID
 function validateId(id) {
     if (!/^[1-9]\d*$/.test(id)) {
         throw validationError('Invalid application ID.');
     }
+
     return Number(id);
 }
 
@@ -95,7 +103,9 @@ function validateApplication(data, isUpdate = false) {
         Number.isNaN(parsedDate.getTime()) ||
         parsedDate.toISOString().slice(0, 10) !== applied_date
     ) {
-        throw validationError('Please provide a valid applied date.');
+        throw validationError(
+            'Please provide a valid applied date.'
+        );
     }
 
     // Notes validation
